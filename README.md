@@ -32,3 +32,17 @@ The [vault conventions](skills/obsidian-development/references/vault-conventions
 The skill creates a refinement note, plans and links task notes, maintains the board and progress, validates work, and updates durable knowledge. It records commits if made but does not independently authorize commits. Existing vaults are not automatically adopted by the initializer; point the skill at a dedicated vault and have it inspect and adapt existing content deliberately.
 
 The workflow applies when invoked, not automatically to all requests or sessions. The vault contains project information: choose its location, backups, and access controls accordingly.
+
+## Requests, board checks, and opt-in adoption
+
+Each Jira issue or independent request gets a stable ID and its own refinement and task notes under `Requests/<request-id>/`. Task frontmatter links to the refinement, records the issue key when known, and lists dependencies. The project-wide board contains all tasks. Reusable knowledge belongs under `Knowledge/`. Existing vaults retain their note locations; see the migration guidance in the vault conventions.
+
+The agent runs the read-only checker at session start, after major board changes, and before reporting completion:
+
+```sh
+ruby /path/to/obsidian-developer/skills/obsidian-development/scripts/check_vault.rb /absolute/path/to/vault
+```
+
+It reports board mismatches, missing request links, duplicate request IDs, broken dependencies, and missing validation sections for Done tasks. It cannot establish whether a validation result is truthful or sufficient. Ruby and a readable vault are required.
+
+For a project that should use this workflow by default, optionally adapt [examples/AGENTS.md](examples/AGENTS.md) into that project's `AGENTS.md`, preserving existing instructions. This is an opt-in reminder, not an enforcement mechanism. The plugin does not install hooks or modify other projects automatically.

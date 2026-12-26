@@ -1,33 +1,36 @@
-# Vault editing and properties
+# Vault editing and conventions
 
-An Obsidian vault is a directory of Markdown files and optional Obsidian configuration. Open the designated directory as a vault in Obsidian. Work within that directory, using normal UTF-8 Markdown and relative vault paths. Obsidian need not be running to edit notes. Do not change `.obsidian` settings or install community plugins without user authorization. Preserve existing notes, unknown frontmatter, attachments, formatting, and user edits; read before writing. Avoid renaming or moving notes casually: Obsidian can update links when it performs a rename, but filesystem edits do not guarantee that. If a move is needed, update affected links and check them.
+A vault is a directory of Markdown files and optional `.obsidian` configuration. Use UTF-8 Markdown and vault-relative paths. Obsidian need not be running for filesystem edits. Preserve user content, unknown properties, and attachments; read before writing. Don't modify `.obsidian` or install community plugins without authorization. Avoid moving or renaming notes casually: filesystem edits do not automatically update links. When moves are necessary update and verify affected links.
 
-Start frontmatter at the very beginning of a Markdown file, between `---` lines. Use valid YAML, unique keys, consistent names and types, and flat properties. Obsidian property types are vault-wide by name: do not assign a different type to the same property in different notes. Quote wikilinks in YAML, including each list item; use vault-relative paths to disambiguate. Use ISO dates (`YYYY-MM-DD`) for date properties. Keep long reasoning and histories in the Markdown body, not properties. Use `[]` for an empty link list. Do not invent nested properties or rely on arbitrary Markdown formatting in property values. Use links in prose as `[[Tasks/example|Readable title]]`. Make links point to actual files, and review links after changes.
+Frontmatter begins on the first line between `---` delimiters. Use valid YAML, unique flat keys, consistent property types, ISO dates, and quoted wikilinks. Use `[]` for empty lists. Obsidian properties are vault-wide by name; retain consistent types. Keep reasoning and histories in the Markdown body. Disambiguate links with full vault-relative paths. See [Properties](https://obsidian.md/help/properties) and [Bases syntax](https://obsidian.md/help/bases/syntax).
 
-## Shared schema
+## Layout and identity
 
-These properties are the canonical structured metadata for notes created by this workflow. Preserve additional user properties. `type` is text; `created` and `updated` are dates. Set `updated` when materially editing a note. Use local calendar dates; do not fabricate past dates. `title` is text. `tags`, if used, is a YAML list of strings and should retain its standard Obsidian meaning.
+New vaults have `Project.md`, `Board.md`, `Requests/`, and `Knowledge/`. Each Jira issue or independent request has a stable `request_id`, e.g. `APP-123` or `LOCAL-1`. Look up existing IDs before creating a request; a Jira key must be reused for follow-ups to that issue. Store each new request under `Requests/<request_id>/`, with `Refinement.md` and a `Tasks/` directory. Board links must include full paths because filenames can repeat. Project knowledge is shared, not duplicated per issue. Each Git worktree is configured separately for a dedicated project vault.
 
-Task example (replace all placeholders with real values):
+## Task properties
 
 ```yaml
 ---
 type: task
-title: "Add report export"
+title: "Add export button"
 status: "Ready to start"
 board_column: "Ready to start"
 created: 2026-01-20
 updated: 2026-01-20
-refinement: "[[Refinements/2026-01-20-report-export]]"
+request_id: "APP-123"
+request: "[[Requests/APP-123/Refinement]]"
+issue_key: "APP-123"
+issue_url: "https://example.atlassian.net/browse/APP-123"
 dependencies:
-  - "[[Tasks/export-service]]"
+  - "[[Requests/APP-123/Tasks/Add export service]]"
 resume_column: ""
 ---
 ```
 
-`status` and `board_column` are text and have exactly the same value: `Ready to start`, `In progress`, `Validation`, `Done`, or `Blocked`. `refinement` is one quoted link; `dependencies` is a list of links to blocking tasks, or `[]`. `resume_column` is empty except when blocked, when it records the previous column. Explain the blocker and resolution in the body. Dependency links remain as historical context after completion; check the linked notes' statuses to determine if they still block. Include goal, detailed requirements, acceptance criteria, progress and decisions, changes, validation results, and commits in body sections.
+Use the exact status and board column values `Ready to start`, `In progress`, `Validation`, `Done`, or `Blocked`. `request` is a single quoted link to the refinement; `dependencies` is a list of task links or `[]`. Keep dependency links after resolution as history and check linked tasks' statuses before starting. Use `resume_column` only for blocked tasks and record the blocker in the body. Omit `issue_key` and `issue_url` for local requests; only include an issue URL when known. Task body sections: Goal, Requirements, Acceptance criteria, Progress and decisions, Changes, Validation, and Commits. Under Validation record actual checks and outcomes, or explain why a check is inapplicable and what equivalent evidence supports completion. Never use placeholders as evidence.
 
-Refinement example:
+## Refinement and knowledge properties
 
 ```yaml
 ---
@@ -36,15 +39,16 @@ title: "Report export request"
 status: "Refining"
 created: 2026-01-20
 updated: 2026-01-20
+request_id: "APP-123"
+issue_key: "APP-123"
+issue_url: "https://example.atlassian.net/browse/APP-123"
 ---
 ```
 
-Refinement status is `Refining`, `Refined`, or `Blocked`. It is not a board task. Link resulting tasks in its body. Knowledge notes use `type: knowledge`, title, created and updated; link related tasks and knowledge in the body. Don't assign task-only fields to knowledge notes merely to fill a template.
+Refinement status is `Refining`, `Refined`, or `Blocked`; it is not a board task. Include task links in the body. Request ID and Jira metadata must match its tasks. `type`, `title`, `status`, `request_id`, `issue_key`, `issue_url`, `board_column`, and `resume_column` are text; `created` and `updated` are dates; `dependencies` is a list. Set `updated` on material edits. Knowledge notes use `type: knowledge`, title, created, and updated. Link related requests, tasks, and knowledge in the body. Preserve additional user properties.
 
-## Board reconciliation and Bases
+## Board, checks, and migration
 
-Task frontmatter is the canonical status record. `Board.md` is a manually maintained Kanban representation; it does not synchronize automatically when a note or a Bases view is edited. On resumption compare task properties and board entries before acting. If status was changed in a Bases view and board_column or the board still has the previous value, update both to match status and explain the correction in the task log. If only the board differs, reconcile it to the task properties and explain the correction in the task log. If evidence suggests conflicting intentional edits or the intended status cannot be determined, preserve both and ask rather than silently discard a user's change. Validate exactly one board entry per task, matching status and board_column, and ensure dependencies and refinement links resolve. Update both representations during every transition; if interrupted, repair the mismatch next time.
+Task frontmatter `status` is canonical; Board.md and `board_column` are manually maintained representations. Bases edits do not synchronize them. At resumption compare all three; if only the board or board_column differs, update it to match status and log the correction. If evidence suggests conflicting intentional edits or the intended state is uncertain, preserve both and ask. Never discard user edits silently. Ensure each task has exactly one board entry, matching column, valid request and dependency links, and recorded validation before Done. The read-only checker reports detectable problems; it cannot establish semantic correctness or workflow history.
 
-Obsidian Bases can filter note properties such as `type`, group by `status`, and display links and dates. These flat, consistently typed properties are intended for those views. Bases views can edit properties but won't automatically update our Markdown board or the duplicated board_column: reconcile them on the next workflow invocation. Do not imply that a Base or Kanban plugin is installed or that live synchronization exists. Avoid creating `.base` files unless requested; the notes remain usable without a Base.
-
-Official references: https://obsidian.md/help/properties, https://obsidian.md/help/bases, https://obsidian.md/help/bases/syntax, https://obsidian.md/help/links.
+For existing vaults, keep existing note locations and links, avoid bulk moves, and gradually add the required metadata as requests are resumed. Treat existing refinement notes as request notes and link their tasks. For Jira issue identity use a confirmed issue key; otherwise assign a unique LOCAL ID. Add a `Requests/` directory for new requests. Reconcile the board and report remaining legacy notes the checker flags. Never overwrite or silently reclassify existing notes.

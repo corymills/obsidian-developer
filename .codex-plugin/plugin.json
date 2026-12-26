@@ -1,0 +1,15 @@
+{
+  "name": "obsidian-developer",
+  "version": "0.1.0",
+  "description": "Manage development work and durable project knowledge in an external Obsidian vault.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Obsidian Developer",
+    "shortDescription": "Develop with an external Obsidian project vault",
+    "longDescription": "Refine requests, track tasks on a Kanban board, and maintain linked project knowledge in an external Obsidian vault.",
+    "developerName": "Obsidian Developer",
+    "category": "Developer Tools",
+    "capabilities": [],
+    "defaultPrompt": ["Use Obsidian Developer to implement this request."]
+  }
+}

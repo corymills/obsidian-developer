@@ -4,6 +4,12 @@ A vault is a directory of Markdown files and optional `.obsidian` configuration.
 
 Frontmatter begins on the first line between `---` delimiters. Use valid YAML, unique flat keys, consistent property types, ISO dates, and quoted wikilinks. Use `[]` for empty lists. Obsidian properties are vault-wide by name; retain consistent types. Keep reasoning and histories in the Markdown body. Disambiguate links with full vault-relative paths. See [Properties](https://obsidian.md/help/properties) and [Bases syntax](https://obsidian.md/help/bases/syntax).
 
+## Diagrams
+
+Use Mermaid diagrams freely when they make a note easier to understand. Prefer a diagram when it clarifies a workflow, architecture, state transition, dependency chain, data flow, or interaction over time. Choose an appropriate form, such as a flowchart, state diagram, or sequence diagram, and place it in a `mermaid` fenced code block in the relevant Markdown note. Keep diagrams focused, use meaningful labels, and accompany them with concise prose that explains the purpose, important relationships, and limitations. Link to related tasks, requests, decisions, or knowledge in surrounding text where useful.
+
+Represent only relationships supported by available evidence. Label assumptions or proposed designs clearly, and update diagrams when the documented behavior changes. Avoid including secrets or unnecessary sensitive data. Keep diagrams readable in raw Markdown for agents and for readers without rendering; do not depend on a diagram as the only statement of acceptance criteria or other essential facts. Do not install plugins or alter Obsidian configuration merely to use a diagram.
+
 ## Layout and identity
 
 New vaults have `Project.md`, `Board.md`, `Requests/`, and `Knowledge/`. Each Jira issue or independent request has a stable `request_id`, e.g. `APP-123` or `LOCAL-1`. Look up existing IDs before creating a request; a Jira key must be reused for follow-ups to that issue. Store each new request under `Requests/<request_id>/`, with `Refinement.md` and a `Tasks/` directory. Board links must include full paths because filenames can repeat. Project knowledge is shared, not duplicated per issue. Each Git worktree is configured separately for a dedicated project vault.

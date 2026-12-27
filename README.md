@@ -27,6 +27,8 @@ Install or load this folder as a local Codex plugin using the plugin mechanism a
 
 Example: “Use Obsidian Developer for this project. The vault is `/absolute/path/to/vault`. Add an export button to the report page.”
 
+The agent is encouraged to use Mermaid diagrams in vault notes where flowcharts, sequence diagrams, or other visuals clarify the explanation. Diagrams are supported by explanatory text and kept current with the documented behavior.
+
 The [vault conventions](skills/obsidian-development/references/vault-conventions.md) define YAML properties for tasks, refinements, and knowledge notes, including status, dates, and links for future Bases views. Task properties are the canonical status; the Markdown board is maintained separately and reconciled when the workflow resumes. Bases edits do not automatically update the board.
 
 The skill creates a refinement note, plans and links task notes, maintains the board and progress, validates work, and updates durable knowledge. It records commits if made but does not independently authorize commits. Existing vaults are not automatically adopted by the initializer; point the skill at a dedicated vault and have it inspect and adapt existing content deliberately.
@@ -35,7 +37,7 @@ The workflow applies when invoked, not automatically to all requests or sessions
 
 ## Stand-up updates
 
-Invoke `obsidian-standup` in an onboarded project for a read-only developer update based on the vault. By default it covers the previous local business day through the current time and reports completed work, next steps, and blockers. You can request a different date range. Activity entries record actual times with UTC offsets; older undated notes remain uncertain rather than being assigned invented times. The skill does not send the report to anyone.
+Invoke `obsidian-standup` in an onboarded project for a developer update saved in the vault. By default it covers the time since the previous saved stand-up; the first update covers the last 14 calendar days and reports completed work, next steps, and blockers. You can request a different date range. Activity entries record actual times with UTC offsets; older undated notes remain uncertain rather than being assigned invented times. The skill does not send the report to anyone.
 
 ## Retrospectives
 
@@ -57,11 +59,11 @@ Invoke these skills by name when useful:
 - `obsidian-maintenance`: review and maintain the vault.
 - `obsidian-forecast`: summarize remaining work and delivery uncertainty.
 
-Reports, proposals, and actions are distinct; use an explicit action request when you want the agent to create notes or perform work. These workflows do not integrate with or update Jira.
+Workflow results are recorded in organized vault notes. Reports and proposals do not authorize changes to code, board status, or external systems; request those actions explicitly. These workflows do not integrate with or update Jira.
 
 ## Requests, board checks, and opt-in adoption
 
-Each Jira issue or independent request gets a stable ID and its own refinement and task notes under `Requests/<request-id>/`. Task frontmatter links to the refinement, records the issue key when known, and lists dependencies. The project-wide board contains all tasks. Reusable knowledge belongs under `Knowledge/`. Existing vaults retain their note locations; see the migration guidance in the vault conventions.
+Each Jira issue or independent request gets a stable ID and its own refinement and task notes under `Requests/<request-id>/`. Task frontmatter links to the refinement, records the issue key when known, and lists dependencies. The project-wide board contains all tasks. Reusable knowledge belongs under `Knowledge/`. Existing vaults retain their note locations; see the migration guidance in the vault conventions. Stand-ups, retrospectives, handoffs, and other reports live in `Standups/`, `Retrospectives/`, `Handoffs/`, and `Reports/` respectively, with indexes linked from `Project.md`.
 
 Refinement may create research-only spike tasks when an unresolved question prevents progress on a tangible task. Spikes capture evidence and recommendations, follow the same board, and can block downstream tasks; implementation work belongs in separate tasks.
 

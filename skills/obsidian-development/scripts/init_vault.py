@@ -19,12 +19,14 @@ if vault == project or project in vault.parents:
 if vault.exists() and (not vault.is_dir() or any(vault.iterdir())):
     parser.error('vault must be a new or empty directory; existing content is never overwritten')
 vault.mkdir(parents=True, exist_ok=True)
-for name in ('Requests', 'Knowledge'):
+for name in ('Requests', 'Knowledge', 'Standups', 'Retrospectives', 'Handoffs', 'Reports'):
     (vault / name).mkdir(exist_ok=True)
 (vault / 'Project.md').write_text(
     '# Project\n\nProject root: `' + str(project) + '`\n\n'
     '## Navigation\n\n- [[Board]]\n- Requests and tasks: `Requests/`\n'
-    '- Project knowledge: `Knowledge/`\n', encoding='utf-8')
+    '- Project knowledge: `Knowledge/`\n- Stand-ups: `Standups/`\n'
+    '- Retrospectives: `Retrospectives/`\n- Handoffs: `Handoffs/`\n'
+    '- Workflow reports: `Reports/`\n', encoding='utf-8')
 (vault / 'Board.md').write_text(
     '---\nkanban-plugin: board\n---\n\n# Development board\n\n'
     '## Ready to start\n\n## In progress\n\n## Validation\n\n'

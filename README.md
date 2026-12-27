@@ -17,18 +17,18 @@ Private repository access requires Git credentials available to Codex. Restart t
 
 Invoke the **obsidian-onboard** skill from the project and give it an absolute vault path when prompted. It initializes a new or empty vault and saves its path in a file in the current Git worktree's administrative directory, outside tracked files. Existing vaults must have a `Project.md` identifying the same project. Linked worktrees have separate settings, so onboard each one. The project must already be a Git working tree.
 
-Codex must have permission to write both the external vault and the Git administrative directory. Some sandboxes protect `.git`; if so, the agent will explain the access needed or provide a command to run locally. The setting does not grant vault access. A supplied vault path overrides the saved setting for the current request without changing it.
+Codex must have permission to write both the vault and the Git administrative directory. Some sandboxes protect `.git`; if so, the agent will explain the access needed or provide a command to run locally. The setting does not grant vault access. A supplied vault path overrides the saved setting for the current request without changing it.
 
 ## Manual setup
 
-Choose a separate, dedicated vault for each project. For example:
+Choose a separate, dedicated vault outside the project by default. If you explicitly prefer a vault inside the project working directory, provide that absolute path instead; its contents may be tracked by Git. For example:
 
 ```sh
 python3 /path/to/obsidian-developer/skills/obsidian-development/scripts/init_vault.py \
   --project "$PWD" --vault /absolute/path/to/vault
 ```
 
-Run this from the development project, replacing the script path with the location of this plugin. The initializer accepts only an absolute vault path outside the project and refuses to overwrite a nonempty directory. Open that folder as a vault in Obsidian. `Board.base` is an Obsidian Bases Kanban view. Enable the Bases core plugin and use Obsidian 1.14 or later for the native Kanban view.
+Run this from the development project, replacing the script path with the location of this plugin. The initializer accepts an absolute vault path, including an explicitly chosen path inside the project, and refuses to overwrite a nonempty directory. Open that folder as a vault in Obsidian. `Board.base` is an Obsidian Bases Kanban view. Enable the Bases core plugin and use Obsidian 1.14 or later for the native Kanban view.
 
 For manual setup, provide the absolute vault path when invoking the skill. Configure the Codex session's writable roots or sandbox permissions to include the vault, or approve access if your environment requests it. If access is unavailable, the agent must stop vault-dependent work and explain the limitation.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Initialize an external, project-specific Markdown vault without overwriting files."""
+"""Initialize a project-specific Markdown vault without overwriting files."""
 import argparse
 from pathlib import Path
 
@@ -14,8 +14,6 @@ if not raw_vault.is_absolute():
 vault = raw_vault.resolve()
 if not project.is_dir():
     parser.error('--project must be an existing directory')
-if vault == project or project in vault.parents:
-    parser.error('vault must be outside the project directory')
 if vault.exists() and (not vault.is_dir() or any(vault.iterdir())):
     parser.error('vault must be a new or empty directory; existing content is never overwritten')
 vault.mkdir(parents=True, exist_ok=True)

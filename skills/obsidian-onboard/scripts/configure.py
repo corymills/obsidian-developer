@@ -33,8 +33,6 @@ try:
     if not path.is_absolute():
         raise ValueError('vault must be an absolute path')
     vault = path.resolve()
-    if vault == project or project in vault.parents:
-        raise ValueError('vault must be outside the project')
     if '\n' in str(vault) or '\r' in str(vault):
         raise ValueError('vault path cannot contain newlines')
     marker = vault / 'Project.md'

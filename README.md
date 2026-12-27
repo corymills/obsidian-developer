@@ -2,6 +2,17 @@
 
 A Codex plugin skill for refining development requests, tracking execution in an Obsidian Kanban board, and recording reusable project knowledge. The agent chooses and evolves the vault structure; the skill establishes the minimum records and workflow.
 
+## Install from GitHub
+
+Add the private repository as a Codex marketplace, using HTTPS and a GitHub account authorized to read it:
+
+```sh
+codex plugin marketplace add https://github.com/corymills/obsidian-developer.git
+codex plugin add obsidian-developer@obsidian-developer
+```
+
+Private repository access requires Git credentials available to Codex. Restart the desktop app or start a new conversation if the skills are not visible. The local marketplace setup remains an alternative.
+
 ## Onboard a project
 
 Invoke the **obsidian-onboard** skill from the project and give it an absolute vault path when prompted. It initializes a new or empty vault and saves its path in a file in the current Git worktree's administrative directory, outside tracked files. Existing vaults must have a `Project.md` identifying the same project. Linked worktrees have separate settings, so onboard each one. The project must already be a Git working tree.

@@ -23,13 +23,10 @@ for name in ('Requests', 'Knowledge', 'Standups', 'Retrospectives', 'Handoffs', 
     (vault / name).mkdir(exist_ok=True)
 (vault / 'Project.md').write_text(
     '# Project\n\nProject root: `' + str(project) + '`\n\n'
-    '## Navigation\n\n- [[Board]]\n- Requests and tasks: `Requests/`\n'
+    '## Navigation\n\n- [[Board.base|Development board]]\n- Requests and tasks: `Requests/`\n'
     '- Project knowledge: `Knowledge/`\n- Stand-ups: `Standups/`\n'
     '- Retrospectives: `Retrospectives/`\n- Handoffs: `Handoffs/`\n'
     '- Workflow reports: `Reports/`\n', encoding='utf-8')
-(vault / 'Board.md').write_text(
-    '---\nkanban-plugin: board\n---\n\n# Development board\n\n'
-    '## Ready to start\n\n## In progress\n\n## Validation\n\n'
-    '## Done\n\n## Blocked\n\n%% kanban:settings\n```\n'
-    '{"kanban-plugin":"board"}\n```\n%%\n', encoding='utf-8')
+(vault / 'Board.base').write_text(
+    (Path(__file__).parent / 'Board.base').read_text(encoding='utf-8'), encoding='utf-8')
 print(f'Initialized vault: {vault}')

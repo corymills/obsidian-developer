@@ -1,0 +1,20 @@
+filters:
+  and:
+    - 'type == "task"'
+views:
+  - type: kanban
+    name: Development board
+    groupBy:
+      property: note.status
+      direction: ASC
+    groupOrder:
+      - Ready to start
+      - In progress
+      - Validation
+      - Done
+      - Blocked
+      - null
+    order:
+      - file.name
+      - note.request_id
+      - note.task_kind

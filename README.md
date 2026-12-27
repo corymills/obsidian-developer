@@ -28,7 +28,7 @@ python3 /path/to/obsidian-developer/skills/obsidian-development/scripts/init_vau
   --project "$PWD" --vault /absolute/path/to/vault
 ```
 
-Run this from the development project, replacing the script path with the location of this plugin. The initializer accepts only an absolute vault path outside the project and refuses to overwrite a nonempty directory. Open that folder as a vault in Obsidian. `Board.md` is readable as Markdown; install and enable the community Kanban plugin in Obsidian if you want its interactive board view.
+Run this from the development project, replacing the script path with the location of this plugin. The initializer accepts only an absolute vault path outside the project and refuses to overwrite a nonempty directory. Open that folder as a vault in Obsidian. `Board.base` is an Obsidian Bases Kanban view. Enable the Bases core plugin and use Obsidian 1.14 or later for the native Kanban view.
 
 For manual setup, provide the absolute vault path when invoking the skill. Configure the Codex session's writable roots or sandbox permissions to include the vault, or approve access if your environment requests it. If access is unavailable, the agent must stop vault-dependent work and explain the limitation.
 
@@ -40,7 +40,7 @@ Example: “Use Obsidian Developer for this project. The vault is `/absolute/pat
 
 The agent is encouraged to use Mermaid diagrams in vault notes where flowcharts, sequence diagrams, or other visuals clarify the explanation. Diagrams are supported by explanatory text and kept current with the documented behavior.
 
-The [vault conventions](skills/obsidian-development/references/vault-conventions.md) define YAML properties for tasks, refinements, and knowledge notes, including status, dates, and links for future Bases views. Task properties are the canonical status; the Markdown board is maintained separately and reconciled when the workflow resumes. Bases edits do not automatically update the board.
+The [vault conventions](skills/obsidian-development/references/vault-conventions.md) define YAML properties for tasks, refinements, and knowledge notes, including status, dates, and links for future Bases views. Task `status` is the canonical board column. The Bases view groups tasks by that property, so changing a task status changes its displayed column.
 
 The skill creates a refinement note, plans and links task notes, maintains the board and progress, validates work, and updates durable knowledge. It records commits if made but does not independently authorize commits. Existing vaults are not automatically adopted by the initializer; point the skill at a dedicated vault and have it inspect and adapt existing content deliberately.
 
@@ -74,7 +74,7 @@ Workflow results are recorded in organized vault notes. Reports and proposals do
 
 ## Requests, board checks, and opt-in adoption
 
-Each Jira issue or independent request gets a stable ID and its own refinement and task notes under `Requests/<request-id>/`. Task frontmatter links to the refinement, records the issue key when known, and lists dependencies. The project-wide board contains all tasks. Reusable knowledge belongs under `Knowledge/`. Existing vaults retain their note locations; see the migration guidance in the vault conventions. Stand-ups, retrospectives, handoffs, and other reports live in `Standups/`, `Retrospectives/`, `Handoffs/`, and `Reports/` respectively, with indexes linked from `Project.md`.
+Each Jira issue or independent request gets a stable ID and its own refinement and task notes under `Requests/<request-id>/`. Task frontmatter links to the refinement, records the issue key when known, and lists dependencies. The project-wide board contains all tasks. Reusable knowledge belongs under `Knowledge/`. Existing vaults retain their note locations; see the migration guidance in the vault conventions to reconcile old boards and create `Board.base`. Stand-ups, retrospectives, handoffs, and other reports live in `Standups/`, `Retrospectives/`, `Handoffs/`, and `Reports/` respectively, with indexes linked from `Project.md`.
 
 Refinement may create research-only spike tasks when an unresolved question prevents progress on a tangible task. Spikes capture evidence and recommendations, follow the same board, and can block downstream tasks; implementation work belongs in separate tasks.
 
@@ -84,6 +84,6 @@ The agent runs the read-only checker at session start, after major board changes
 ruby /path/to/obsidian-developer/skills/obsidian-development/scripts/check_vault.rb /absolute/path/to/vault
 ```
 
-It reports board mismatches, missing request links, duplicate request IDs, broken dependencies, dependency cycles, and missing validation sections for Done tasks. It cannot establish whether a validation result is truthful or sufficient. Ruby and a readable vault are required.
+It reports invalid task statuses, missing or malformed Bases board views, missing request links, duplicate request IDs, broken dependencies, dependency cycles, and missing validation sections for Done tasks. It cannot establish whether a validation result is truthful or sufficient. Ruby and a readable vault are required.
 
 For a project that should use this workflow by default, optionally adapt [examples/AGENTS.md](examples/AGENTS.md) into that project's `AGENTS.md`, preserving existing instructions. This is an opt-in reminder, not an enforcement mechanism. The plugin does not install hooks or modify other projects automatically.

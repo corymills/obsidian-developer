@@ -12,7 +12,7 @@ Represent only relationships supported by available evidence. Label assumptions 
 
 ## Layout and identity
 
-New vaults have `Project.md`, `Board.md`, `Requests/`, and `Knowledge/`. Each Jira issue or independent request has a stable `request_id`, e.g. `APP-123` or `LOCAL-1`. Look up existing IDs before creating a request; a Jira key must be reused for follow-ups to that issue. Store each new request under `Requests/<request_id>/`, with `Refinement.md` and a `Tasks/` directory. Board links must include full paths because filenames can repeat. Project knowledge is shared, not duplicated per issue. Each Git worktree is configured separately for a dedicated project vault.
+New vaults have `Project.md`, `Board.base`, `Requests/`, and `Knowledge/`. Each Jira issue or independent request has a stable `request_id`, e.g. `APP-123` or `LOCAL-1`. Look up existing IDs before creating a request; a Jira key must be reused for follow-ups to that issue. Store each new request under `Requests/<request_id>/`, with `Refinement.md` and a `Tasks/` directory. Use full vault-relative links because filenames can repeat. Project knowledge is shared, not duplicated per issue. Each Git worktree is configured separately for a dedicated project vault.
 
 ## Task properties
 
@@ -22,7 +22,6 @@ type: task
 task_kind: implementation
 title: "Add export button"
 status: "Ready to start"
-board_column: "Ready to start"
 created: 2026-01-20
 updated: 2026-01-20
 completed_at: ""
@@ -38,7 +37,7 @@ resume_column: ""
 
 `task_kind` is text: `implementation` for tangible changes or `spike` for necessary research that blocks progress. New tasks must specify it. For older tasks with no kind, retain compatibility; assign the appropriate kind when next updating them, without guessing from an ambiguous title. A spike has the same request, board, dependency, and status properties as other tasks. Its body includes Goal, Research question, Why this blocks progress, Scope and stopping condition, Acceptance criteria, Findings and evidence, Recommendation and next steps, and Validation. Its deliverable is documented research, not product or implementation changes. Record sources and limitations; link affected tasks and capture the resulting decision in the refinement. Add the spike as a dependency of affected tasks. If no downstream task can yet be defined, record the anticipated work in the refinement and create tasks after research. Keep refinement open until the findings support a decision.
 
-Use the exact status and board column values `Ready to start`, `In progress`, `Validation`, `Done`, or `Blocked`. `request` is a single quoted link to the refinement; `dependencies` is a list of task links or `[]`. Keep dependency links after resolution as history and check linked tasks' statuses before starting. Use `resume_column` only for blocked tasks and record the blocker in the body. Omit `issue_key` and `issue_url` for local requests; only include an issue URL when known. Task body sections: Goal, Requirements, Acceptance criteria, Progress and decisions, Changes, Validation, and Commits. Under Validation record actual checks and outcomes, or explain why a check is inapplicable and what equivalent evidence supports completion. Never use placeholders as evidence.
+Use the exact status values `Ready to start`, `In progress`, `Validation`, `Done`, or `Blocked`. `request` is a single quoted link to the refinement; `dependencies` is a list of task links or `[]`. Keep dependency links after resolution as history and check linked tasks' statuses before starting. Use `resume_column` only for blocked tasks and record the blocker in the body. Omit `issue_key` and `issue_url` for local requests; only include an issue URL when known. Task body sections: Goal, Requirements, Acceptance criteria, Progress and decisions, Changes, Validation, and Commits. Under Validation record actual checks and outcomes, or explain why a check is inapplicable and what equivalent evidence supports completion. Never use placeholders as evidence.
 
 ## Time and activity history
 
@@ -70,10 +69,10 @@ issue_url: "https://example.atlassian.net/browse/APP-123"
 ---
 ```
 
-Refinement status is `Refining`, `Refined`, or `Blocked`; it is not a board task. Include task links in the body. Request ID and Jira metadata must match its tasks. `type`, `task_kind`, `title`, `status`, `request_id`, `issue_key`, `issue_url`, `board_column`, `resume_column`, and `completed_at` are text; `created` and `updated` are dates; `dependencies` is a list. Set `updated` on material edits. Knowledge notes use `type: knowledge`, title, created, and updated. Link related requests, tasks, and knowledge in the body. Preserve additional user properties.
+Refinement status is `Refining`, `Refined`, or `Blocked`; it is not a board task. Include task links in the body. Request ID and Jira metadata must match its tasks. `type`, `task_kind`, `title`, `status`, `request_id`, `issue_key`, `issue_url`, `resume_column`, and `completed_at` are text; `created` and `updated` are dates; `dependencies` is a list. Set `updated` on material edits. Knowledge notes use `type: knowledge`, title, created, and updated. Link related requests, tasks, and knowledge in the body. Preserve additional user properties.
 
 ## Board, checks, and migration
 
-Task frontmatter `status` is canonical; Board.md and `board_column` are manually maintained representations. Bases edits do not synchronize them. At resumption compare all three; if only the board or board_column differs, update it to match status and log the correction. If evidence suggests conflicting intentional edits or the intended state is uncertain, preserve both and ask. Never discard user edits silently. Ensure each task has exactly one board entry, matching column, valid request and dependency links, and recorded validation before Done. The read-only checker reports detectable problems; it cannot establish semantic correctness or workflow history.
+`Board.base` is the project-wide Bases Kanban view and `status` is the single source of truth for a task's column. The view filters `type: task` and groups on `note.status`; changing a card's column in Obsidian edits that property. The agent updates the status and task activity log rather than editing a board file. Native Bases Kanban requires Obsidian 1.14 or later and the Bases core plugin enabled. `groupOrder` controls visible columns: check unexpected statuses because other values can be hidden. The read-only checker reports invalid statuses and missing or malformed board views; it cannot prove semantic correctness or transition history.
 
-For existing vaults, keep existing note locations and links, avoid bulk moves, and gradually add the required metadata as requests are resumed. Treat existing refinement notes as request notes and link their tasks. For Jira issue identity use a confirmed issue key; otherwise assign a unique LOCAL ID. Add a `Requests/` directory for new requests. Reconcile the board and report remaining legacy notes the checker flags. Never overwrite or silently reclassify existing notes.
+For an existing vault, preserve all notes. Inspect the old `Board.md` and task `status` and `board_column` before migrating; if they differ and intent is unclear, preserve them and ask rather than silently choose. Once reconciled, create `Board.base` from `scripts/Board.base` if missing, link it from `Project.md`, and stop maintaining `Board.md`. Preserve the old board as historical content and clearly label it obsolete without deleting its contents. Remove legacy `board_column` only after confirming it agrees with the intended status; do not use it to drive the new view. Keep legacy task locations and links and gradually add required request metadata as work is resumed. Never overwrite an existing `Board.base` or silently reclassify notes.

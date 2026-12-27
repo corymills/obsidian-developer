@@ -37,24 +37,19 @@ requests = notes.select { |_path, (data, _body)| data['type'] == 'refinement' }
 ids = Hash.new { |h, k| h[k] = [] }
 requests.each { |path, (d, _)| d['request_id'].to_s.empty? ? issues << "#{path}: missing request_id" : ids[d['request_id']] << path }
 ids.each { |id, paths| issues << "Duplicate request_id #{id}: #{paths.join(', ')}" if paths.length > 1 }
-board = File.join(root, 'Board.md')
-entries = Hash.new { |h, k| h[k] = [] }
-if File.file?(board)
-  column = nil
-  File.foreach(board) do |line|
-    if (heading = line.match(/^##\s+(.+?)\s*$/))
-      column = statuses.include?(heading[1]) ? heading[1] : nil
-    elsif column && (entry = line.match(/^\s*-\s*\[[ xX]\]\s*(\[\[[^\]]+\]\])/))
-      target = resolve_link(entry[1], notes)
-      if target && tasks.key?(target)
-        entries[target] << column
-      else
-        issues << "Board: unresolved or non-task link #{entry[1]}"
-      end
-    end
-  end
+board = File.join(root, 'Board.base')
+if !File.file?(board)
+  issues << 'Board.base is missing'
 else
-  issues << 'Board.md is missing'
+  begin
+    base = YAML.safe_load(File.read(board, encoding: 'UTF-8'), aliases: false)
+    views = base.is_a?(Hash) ? base['views'] : nil
+    unless views.is_a?(Array) && views.any? { |v| v.is_a?(Hash) && v['type'] == 'kanban' && v['groupBy'].is_a?(Hash) && v['groupBy']['property'] == 'note.status' }
+      issues << 'Board.base has no Kanban view grouped by note.status'
+    end
+  rescue StandardError => e
+    issues << "Board.base: invalid YAML (#{e.message})"
+  end
 end
 issues << 'Project.md is missing' unless File.file?(File.join(root, 'Project.md'))
 tasks.each do |path, (d, body)|
@@ -62,9 +57,6 @@ tasks.each do |path, (d, body)|
   kind = d['task_kind']
   issues << "#{path}: invalid task_kind #{kind.inspect}" if !kind.nil? && !['implementation', 'spike'].include?(kind)
   issues << "#{path}: invalid status #{status.inspect}" unless statuses.include?(status)
-  issues << "#{path}: board_column does not match status" unless d['board_column'] == status
-  issues << "#{path}: expected one board entry, found #{entries[path].length}" unless entries[path].length == 1
-  issues << "#{path}: board column does not match status" if entries[path].length == 1 && entries[path][0] != status
   request = resolve_link(d['request'], notes)
   if !request || !requests.key?(request)
     issues << "#{path}: missing or unresolved request link"

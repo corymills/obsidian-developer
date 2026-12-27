@@ -59,6 +59,8 @@ end
 issues << 'Project.md is missing' unless File.file?(File.join(root, 'Project.md'))
 tasks.each do |path, (d, body)|
   status = d['status']
+  kind = d['task_kind']
+  issues << "#{path}: invalid task_kind #{kind.inspect}" if !kind.nil? && !['implementation', 'spike'].include?(kind)
   issues << "#{path}: invalid status #{status.inspect}" unless statuses.include?(status)
   issues << "#{path}: board_column does not match status" unless d['board_column'] == status
   issues << "#{path}: expected one board entry, found #{entries[path].length}" unless entries[path].length == 1
@@ -89,10 +91,42 @@ tasks.each do |path, (d, body)|
     issues << "#{path}: blocked task needs a valid resume_column"
   end
   if status == 'Done'
+    if kind == 'spike'
+      findings = body.to_s.match(/^##\s+Findings and evidence\s*\r?\n(.*?)(?=^##\s|\z)/mi)
+      issues << "#{path}: Done spike has no findings and evidence section content" if !findings || findings[1].strip.empty?
+    end
     validation = body.to_s.match(/^##\s+Validation\s*\r?\n(.*?)(?=^##\s|\z)/mi)
     issues << "#{path}: Done task has no validation section content" if !validation || validation[1].strip.empty?
   end
 end
+# Detect cycles in task dependencies, including self-links (reported above).
+graph = {}
+tasks.each do |path, (data, _)|
+  graph[path] = Array(data['dependencies']).map { |link| resolve_link(link, notes) }.select { |dep| dep && tasks.key?(dep) && dep != path }
+end
+visited = {}
+stack = []
+reported = {}
+visit = lambda do |node|
+  visited[node] = :active
+  stack << node
+  graph[node].each do |dep|
+    if visited[dep] == :active
+      cycle = stack[stack.index(dep)..-1] + [dep]
+      key = cycle[0...-1].sort.join('\0')
+      unless reported[key]
+        issues << "Dependency cycle: #{cycle.join(' -> ')}"
+        reported[key] = true
+      end
+    elsif !visited[dep]
+      visit.call(dep)
+    end
+  end
+  stack.pop
+  visited[node] = :done
+end
+graph.keys.each { |node| visit.call(node) unless visited[node] }
+
 if issues.empty?
   puts "Vault check passed: #{tasks.length} task(s), #{requests.length} request(s)."
 else

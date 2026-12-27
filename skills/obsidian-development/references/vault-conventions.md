@@ -13,11 +13,13 @@ New vaults have `Project.md`, `Board.md`, `Requests/`, and `Knowledge/`. Each Ji
 ```yaml
 ---
 type: task
+task_kind: implementation
 title: "Add export button"
 status: "Ready to start"
 board_column: "Ready to start"
 created: 2026-01-20
 updated: 2026-01-20
+completed_at: ""
 request_id: "APP-123"
 request: "[[Requests/APP-123/Refinement]]"
 issue_key: "APP-123"
@@ -28,7 +30,24 @@ resume_column: ""
 ---
 ```
 
+`task_kind` is text: `implementation` for tangible changes or `spike` for necessary research that blocks progress. New tasks must specify it. For older tasks with no kind, retain compatibility; assign the appropriate kind when next updating them, without guessing from an ambiguous title. A spike has the same request, board, dependency, and status properties as other tasks. Its body includes Goal, Research question, Why this blocks progress, Scope and stopping condition, Acceptance criteria, Findings and evidence, Recommendation and next steps, and Validation. Its deliverable is documented research, not product or implementation changes. Record sources and limitations; link affected tasks and capture the resulting decision in the refinement. Add the spike as a dependency of affected tasks. If no downstream task can yet be defined, record the anticipated work in the refinement and create tasks after research. Keep refinement open until the findings support a decision.
+
 Use the exact status and board column values `Ready to start`, `In progress`, `Validation`, `Done`, or `Blocked`. `request` is a single quoted link to the refinement; `dependencies` is a list of task links or `[]`. Keep dependency links after resolution as history and check linked tasks' statuses before starting. Use `resume_column` only for blocked tasks and record the blocker in the body. Omit `issue_key` and `issue_url` for local requests; only include an issue URL when known. Task body sections: Goal, Requirements, Acceptance criteria, Progress and decisions, Changes, Validation, and Commits. Under Validation record actual checks and outcomes, or explain why a check is inapplicable and what equivalent evidence supports completion. Never use placeholders as evidence.
+
+## Time and activity history
+
+Use the project machine's current local date and time including its actual UTC offset (for example `2026-01-20T14:35:00-06:00`). Read the clock when recording the event; do not infer a time from file modification dates or manufacture timestamps for past work. Keep `created` and `updated` as date properties. `completed_at` is a text property: set it to the quoted timestamp when the task enters Done and clear it on reopening; leave it empty otherwise. Preserve prior completions in the activity history. Do not backdate missing historical timestamps; label legacy events as time unknown.
+
+In each task add an `## Activity log` with append-only, timestamped entries in chronological order. Timestamp substantive completed work, acceptance criteria completion, research findings, decisions, changes, validation results, status transitions, blockers and resolutions, and commits when recorded. Include enough context to link an event to the work actually completed. Use an actual observed event time; if logging later, distinguish when it was recorded from any known completion time. Example:
+
+```markdown
+## Activity log
+- 2026-01-20T14:35:00-06:00 — In progress → Validation: export button implemented; checks pending.
+- 2026-01-20T14:50:00-06:00 — Validation: report export test passed.
+- 2026-01-20T14:52:00-06:00 — Validation → Done: acceptance criteria met.
+```
+
+When recording a commit, include its hash, exact message, and description; the logging timestamp is not a claim about the commit's original time. Record meaningful refinement and knowledge decisions with timestamps as well. Dates and times are evidence for stand-up reporting, not a substitute for describing work. Preserve older notes without inventing history.
 
 ## Refinement and knowledge properties
 
@@ -45,7 +64,7 @@ issue_url: "https://example.atlassian.net/browse/APP-123"
 ---
 ```
 
-Refinement status is `Refining`, `Refined`, or `Blocked`; it is not a board task. Include task links in the body. Request ID and Jira metadata must match its tasks. `type`, `title`, `status`, `request_id`, `issue_key`, `issue_url`, `board_column`, and `resume_column` are text; `created` and `updated` are dates; `dependencies` is a list. Set `updated` on material edits. Knowledge notes use `type: knowledge`, title, created, and updated. Link related requests, tasks, and knowledge in the body. Preserve additional user properties.
+Refinement status is `Refining`, `Refined`, or `Blocked`; it is not a board task. Include task links in the body. Request ID and Jira metadata must match its tasks. `type`, `task_kind`, `title`, `status`, `request_id`, `issue_key`, `issue_url`, `board_column`, `resume_column`, and `completed_at` are text; `created` and `updated` are dates; `dependencies` is a list. Set `updated` on material edits. Knowledge notes use `type: knowledge`, title, created, and updated. Link related requests, tasks, and knowledge in the body. Preserve additional user properties.
 
 ## Board, checks, and migration
 

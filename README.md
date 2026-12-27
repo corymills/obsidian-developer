@@ -33,9 +33,37 @@ The skill creates a refinement note, plans and links task notes, maintains the b
 
 The workflow applies when invoked, not automatically to all requests or sessions. The vault contains project information: choose its location, backups, and access controls accordingly.
 
+## Stand-up updates
+
+Invoke `obsidian-standup` in an onboarded project for a read-only developer update based on the vault. By default it covers the previous local business day through the current time and reports completed work, next steps, and blockers. You can request a different date range. Activity entries record actual times with UTC offsets; older undated notes remain uncertain rather than being assigned invented times. The skill does not send the report to anyone.
+
+## Retrospectives
+
+Invoke `obsidian-retrospective` for a blameless review of a sprint, request, or date range. It examines the vault and available supporting evidence, proposes improvements to development, ticket inputs, and the plugin, and saves a linked retrospective note when the vault is writable. Its actions are recommendations; it does not change project code, skills, tickets, or board tasks unless separately requested.
+
+## More workflows
+
+Invoke these skills by name when useful:
+
+- `obsidian-resume`: select and continue actionable work from the board.
+- `obsidian-handoff`: prepare context for another developer or agent.
+- `obsidian-readiness`: assess request clarity and identify missing inputs.
+- `obsidian-improvements`: review retrospective experiments or turn selected proposals into tasks.
+- `obsidian-dependencies`: review blockers, dependencies, and cycles.
+- `obsidian-discovery`: build an evidence-backed project knowledge map.
+- `obsidian-decisions`: document important decisions and tradeoffs.
+- `obsidian-validation`: plan or perform appropriate checks.
+- `obsidian-release-summary`: draft a change summary without publishing it.
+- `obsidian-maintenance`: review and maintain the vault.
+- `obsidian-forecast`: summarize remaining work and delivery uncertainty.
+
+Reports, proposals, and actions are distinct; use an explicit action request when you want the agent to create notes or perform work. These workflows do not integrate with or update Jira.
+
 ## Requests, board checks, and opt-in adoption
 
 Each Jira issue or independent request gets a stable ID and its own refinement and task notes under `Requests/<request-id>/`. Task frontmatter links to the refinement, records the issue key when known, and lists dependencies. The project-wide board contains all tasks. Reusable knowledge belongs under `Knowledge/`. Existing vaults retain their note locations; see the migration guidance in the vault conventions.
+
+Refinement may create research-only spike tasks when an unresolved question prevents progress on a tangible task. Spikes capture evidence and recommendations, follow the same board, and can block downstream tasks; implementation work belongs in separate tasks.
 
 The agent runs the read-only checker at session start, after major board changes, and before reporting completion:
 
@@ -43,6 +71,6 @@ The agent runs the read-only checker at session start, after major board changes
 ruby /path/to/obsidian-developer/skills/obsidian-development/scripts/check_vault.rb /absolute/path/to/vault
 ```
 
-It reports board mismatches, missing request links, duplicate request IDs, broken dependencies, and missing validation sections for Done tasks. It cannot establish whether a validation result is truthful or sufficient. Ruby and a readable vault are required.
+It reports board mismatches, missing request links, duplicate request IDs, broken dependencies, dependency cycles, and missing validation sections for Done tasks. It cannot establish whether a validation result is truthful or sufficient. Ruby and a readable vault are required.
 
 For a project that should use this workflow by default, optionally adapt [examples/AGENTS.md](examples/AGENTS.md) into that project's `AGENTS.md`, preserving existing instructions. This is an opt-in reminder, not an enforcement mechanism. The plugin does not install hooks or modify other projects automatically.

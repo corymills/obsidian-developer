@@ -44,6 +44,30 @@ class VaultCheckTest(unittest.TestCase):
         for phrase in ('expected one board entry', 'dependency', 'no validation'):
             self.assertIn(phrase, result.stdout)
 
+    def test_dependency_cycle_is_reported(self):
+        one = self.task('APP-123')
+        two = self.task('APP-456')
+        for request_id, dependency in [('APP-123', two), ('APP-456', one)]:
+            task = self.vault / 'Requests' / request_id / 'Tasks/Work.md'
+            task.write_text(task.read_text().replace('dependencies: []', f'dependencies: ["{dependency}"]'))
+        board = self.vault / 'Board.md'
+        board.write_text(board.read_text().replace('## Ready to start\n', f'## Ready to start\n- [ ] {one}\n- [ ] {two}\n'))
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn('Dependency cycle:', result.stdout)
+
+    def test_done_spike_requires_research_findings(self):
+        link = self.task('APP-123', status='Done', validation='Reviewed the investigation.')
+        task = self.vault / 'Requests/APP-123/Tasks/Work.md'
+        task.write_text(task.read_text().replace('type: task', 'type: task\ntask_kind: spike'))
+        board = self.vault / 'Board.md'
+        board.write_text(board.read_text().replace('## Done\n', f'## Done\n- [ ] {link}\n'))
+        result = self.check()
+        self.assertIn('Done spike has no findings', result.stdout)
+        task.write_text(task.read_text() + '\n## Findings and evidence\nTraced the failure to the parser.\n')
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_duplicate_board_entry_and_request_id(self):
         link = self.task('APP-123')
         duplicate = self.vault / 'Requests' / 'other.md'
